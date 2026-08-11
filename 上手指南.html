@@ -1,0 +1,465 @@
+<title>澤蛙的工作上手指南 — Greenhouse PCB 驗證</title>
+<style>
+:root {
+  --bg:       #F0EFE9;
+  --surface:  #FFFFFF;
+  --s2:       #F5F4EF;
+  --border:   #D6D2C8;
+  --text:     #18202C;
+  --muted:    #6A7585;
+  --accent:   #C27A0A;
+  --a-bg:     #FFF5E0;
+  --teal:     #2F8B7A;
+  --t-bg:     #E8F6F3;
+  --red:      #B02828;
+  --r-bg:     #FEF1F0;
+  --step-bg:  #F8F7F2;
+  --mono:     'Courier New', Consolas, monospace;
+  --sans:     system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --r:        7px;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#0C1620; --surface:#14202E; --s2:#1A2B3C; --border:#263546;
+  --text:#DCE8F4; --muted:#7A96B0; --accent:#E09020; --a-bg:#221808;
+  --teal:#3AB09A; --t-bg:#0A2520; --red:#E06060; --r-bg:#240C0C; --step-bg:#1A2B3C;
+}}
+:root[data-theme="dark"]  { --bg:#0C1620;--surface:#14202E;--s2:#1A2B3C;--border:#263546;--text:#DCE8F4;--muted:#7A96B0;--accent:#E09020;--a-bg:#221808;--teal:#3AB09A;--t-bg:#0A2520;--red:#E06060;--r-bg:#240C0C;--step-bg:#1A2B3C; }
+:root[data-theme="light"] { --bg:#F0EFE9;--surface:#FFFFFF;--s2:#F5F4EF;--border:#D6D2C8;--text:#18202C;--muted:#6A7585;--accent:#C27A0A;--a-bg:#FFF5E0;--teal:#2F8B7A;--t-bg:#E8F6F3;--red:#B02828;--r-bg:#FEF1F0;--step-bg:#F8F7F2; }
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:var(--sans); background:var(--bg); color:var(--text); font-size:14px; line-height:1.7; }
+
+/* ── Header ── */
+.hero {
+  background: var(--surface);
+  border-bottom: 2px solid var(--accent);
+  padding: 32px 40px 28px;
+}
+.hero-eye {
+  font-size: 10px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--accent); margin-bottom:8px;
+}
+.hero h1 { font-size:24px; font-weight:800; line-height:1.2; text-wrap:balance; }
+.hero p  { margin-top:10px; font-size:14px; color:var(--muted); max-width:560px; line-height:1.6; }
+
+/* ── Nav pills ── */
+.nav { background:var(--s2); border-bottom:1px solid var(--border); padding:10px 40px; display:flex; gap:8px; flex-wrap:wrap; }
+.nav a {
+  font-size:12px; font-weight:600; color:var(--muted);
+  background:var(--surface); border:1px solid var(--border);
+  padding:4px 12px; border-radius:20px; text-decoration:none;
+  transition:border-color .15s, color .15s;
+}
+.nav a:hover { border-color:var(--accent); color:var(--accent); }
+
+/* ── Content ── */
+.wrap { max-width:820px; margin:0 auto; padding:36px 40px 80px; }
+
+/* Section heading */
+.section { margin-top: 48px; }
+.section:first-child { margin-top: 0; }
+.s-eye {
+  font-size:10px; font-weight:700; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--accent); margin-bottom:6px;
+}
+.s-title { font-size:19px; font-weight:800; margin-bottom:16px; }
+
+/* Tool cards */
+.tool-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:8px; }
+@media(max-width:580px){ .tool-grid{ grid-template-columns:1fr; } }
+.tool-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r); padding:18px 20px;
+}
+.tool-card.teal { border-left:3px solid var(--teal); }
+.tool-card.amber { border-left:3px solid var(--accent); }
+.tool-label {
+  font-size:10px; font-weight:700; letter-spacing:.1em;
+  text-transform:uppercase; margin-bottom:6px;
+}
+.tool-card.teal  .tool-label { color:var(--teal); }
+.tool-card.amber .tool-label { color:var(--accent); }
+.tool-name { font-size:14px; font-weight:700; margin-bottom:6px; }
+.tool-desc { font-size:12.5px; color:var(--muted); line-height:1.55; }
+
+/* Steps */
+.steps { display:flex; flex-direction:column; gap:0; }
+.step {
+  display:flex; gap:0;
+  border-left: 2px solid var(--border);
+  margin-left: 14px;
+  padding-bottom: 28px;
+  position: relative;
+}
+.step:last-child { border-left-color:transparent; padding-bottom:0; }
+.step-dot {
+  width:28px; height:28px; border-radius:50%;
+  background:var(--accent); color:#fff;
+  font-size:12px; font-weight:800;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+  margin-left:-15px; margin-top:0;
+  position:relative;
+}
+.step.teal .step-dot { background:var(--teal); }
+.step-body { padding-left:16px; flex:1; }
+.step-title { font-size:15px; font-weight:700; margin-bottom:6px; padding-top:3px; }
+.step-desc { font-size:13px; color:var(--muted); line-height:1.6; }
+.step-desc strong { color:var(--text); }
+
+/* Dialogue / example */
+.dialogue {
+  background:var(--step-bg); border:1px solid var(--border);
+  border-radius:var(--r); overflow:hidden; margin-top:12px;
+}
+.dialogue-title {
+  padding:8px 14px;
+  font-size:10px; font-weight:700; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted);
+  background:var(--s2); border-bottom:1px solid var(--border);
+}
+.msg { display:flex; gap:10px; padding:10px 14px; align-items:flex-start; }
+.msg + .msg { border-top:1px solid var(--border); }
+.msg-who {
+  font-size:10px; font-weight:700; letter-spacing:.06em;
+  text-transform:uppercase; white-space:nowrap;
+  padding-top:2px; min-width:40px;
+}
+.msg.user .msg-who { color:var(--accent); }
+.msg.ai   .msg-who { color:var(--teal); }
+.msg-text { font-size:13px; line-height:1.6; flex:1; }
+.msg.ai .msg-text { color:var(--text); }
+code { font-family:var(--mono); font-size:11.5px; background:var(--s2); color:var(--teal); padding:1px 5px; border-radius:3px; }
+
+/* Callout */
+.callout {
+  border-radius:var(--r); padding:14px 18px; margin-top:14px; font-size:13px; line-height:1.6;
+}
+.callout.tip  { background:var(--t-bg); border-left:3px solid var(--teal); }
+.callout.warn { background:var(--r-bg); border-left:3px solid var(--red); color:var(--text); }
+.callout.info { background:var(--a-bg); border-left:3px solid var(--accent); }
+.callout-title { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:5px; }
+.callout.tip  .callout-title { color:var(--teal); }
+.callout.warn .callout-title { color:var(--red); }
+.callout.info .callout-title { color:var(--accent); }
+
+/* Checklist visual */
+.checklist { margin-top:12px; display:flex; flex-direction:column; gap:6px; }
+.cl-item { display:flex; align-items:flex-start; gap:10px; font-size:13px; }
+.cl-box {
+  width:16px; height:16px; border-radius:3px; flex-shrink:0; margin-top:2px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-weight:900;
+}
+.cl-box.done { background:var(--teal); color:#fff; }
+.cl-box.todo { border:2px solid var(--border); background:var(--surface); }
+
+/* Divider */
+.divider { border:none; border-top:1px solid var(--border); margin:40px 0; }
+
+/* Flow diagram */
+.flow { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-top:14px; }
+.flow-step {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r); padding:10px 16px;
+  font-size:13px; font-weight:600; text-align:center;
+}
+.flow-step.accent { background:var(--a-bg); border-color:var(--accent); color:var(--accent); }
+.flow-step.teal   { background:var(--t-bg); border-color:var(--teal);   color:var(--teal); }
+.flow-arrow { color:var(--muted); font-size:16px; }
+</style>
+
+<div class="hero">
+  <div class="hero-eye">上手指南 · Greenhouse PCB 驗證專案</div>
+  <h1>澤蛙，歡迎加入！</h1>
+  <p>這份指南告訴你：手邊有什麼工具、每天怎麼開始、完成任務後怎麼記錄，以及怎麼用 AI 幫你寫工作日誌。</p>
+</div>
+
+<nav class="nav">
+  <a href="#tools">你的工具</a>
+  <a href="#daily">每天怎麼開始</a>
+  <a href="#decide">決定今天做什麼</a>
+  <a href="#done">完成後怎麼做</a>
+  <a href="#log">日誌教學</a>
+  <a href="#end">收工前</a>
+</nav>
+
+<div class="wrap">
+
+  <!-- 1. 你的工具 -->
+  <div class="section" id="tools">
+    <div class="s-eye">Step 0</div>
+    <div class="s-title">你有哪些工具？</div>
+    <div class="tool-grid">
+      <div class="tool-card amber">
+        <div class="tool-label">📋 任務清單</div>
+        <div class="tool-name">PCB 驗證計畫（網頁）</div>
+        <div class="tool-desc">列出所有要測試的項目，可以打勾追蹤進度。上面有每個測試怎麼做的說明。<br><br>在瀏覽器開啟，需要時直接看。</div>
+      </div>
+      <div class="tool-card teal">
+        <div class="tool-label">📝 工作日誌</div>
+        <div class="tool-name">pcb-verification-log.md</div>
+        <div class="tool-desc">把這個檔案貼進 Claude（AI），跟 AI 說你完成了什麼，AI 幫你把工作記錄整理成正式日誌。<br><br>放在 <code>C:\github\greenhouse\</code> 資料夾。</div>
+      </div>
+    </div>
+    <div class="callout info">
+      <div class="callout-title">這兩個工具配合使用</div>
+      任務清單告訴你<strong>要做什麼</strong>，工作日誌記錄你<strong>做了什麼</strong>。每天開始看清單，完成後用 AI 記日誌。
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 2. 每天怎麼開始 -->
+  <div class="section" id="daily">
+    <div class="s-eye">Step 1</div>
+    <div class="s-title">每天怎麼開始工作？</div>
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-dot">1</div>
+        <div class="step-body">
+          <div class="step-title">開啟任務清單網頁</div>
+          <div class="step-desc">在瀏覽器開啟 PCB 驗證計畫網頁。進度條會顯示整體完成了多少。</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-dot">2</div>
+        <div class="step-body">
+          <div class="step-title">開啟新的 Claude 對話，貼入日誌檔案</div>
+          <div class="step-desc">
+            打開 Claude，點「新對話」。把 <code>pcb-verification-log.md</code> 的<strong>全部內容</strong>複製，貼進對話框。<br>
+            然後告訴 AI 今天的開始時間：
+          </div>
+          <div class="dialogue">
+            <div class="dialogue-title">範例</div>
+            <div class="msg user"><span class="msg-who">你</span><span class="msg-text">（貼入整份 md 檔案內容）<br><br>今天開始工作了，現在是早上 9:30。</span></div>
+            <div class="msg ai"><span class="msg-who">AI</span><span class="msg-text">收到！工作開始時間記錄為 09:30。目前進度：0 / 57 項完成。你今天打算從哪個 Phase 開始？</span></div>
+          </div>
+          <div class="callout tip" style="margin-top:10px">
+            <div class="callout-title">每天開新對話</div>
+            每天都要重新貼一次 md 檔，這樣 AI 才知道最新的進度狀態。
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-dot">3</div>
+        <div class="step-body">
+          <div class="step-title">準備好工具和設備</div>
+          <div class="step-desc">對照任務清單上面的「所需工具與設備」，把今天需要的東西備好再開始。</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 3. 決定今天做什麼 -->
+  <div class="section" id="decide">
+    <div class="s-eye">Step 2</div>
+    <div class="s-title">怎麼決定今天要做什麼？</div>
+
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">按照這個優先順序判斷：</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-dot">①</div>
+        <div class="step-body">
+          <div class="step-title">先看有沒有未解決的異常</div>
+          <div class="step-desc">任務清單裡標 ❌ FAIL 的項目，或上次記錄有「⚠️ 待處理」的，優先處理。</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-dot">②</div>
+        <div class="step-body">
+          <div class="step-title">從上次停下來的地方繼續</div>
+          <div class="step-desc">找到任務清單裡第一個還沒打勾（⬜）的項目，那就是今天的起點。<br><strong>不要跳過，不要先做後面的。</strong></div>
+        </div>
+      </div>
+      <div class="step teal">
+        <div class="step-dot" style="background:var(--teal)">③</div>
+        <div class="step-body">
+          <div class="step-title">不確定要做什麼？直接問 AI</div>
+          <div class="step-desc">
+            在 Claude 的對話裡這樣問：
+          </div>
+          <div class="dialogue">
+            <div class="dialogue-title">範例</div>
+            <div class="msg user"><span class="msg-who">你</span><span class="msg-text">我今天有 3 小時，你建議我做哪些任務？</span></div>
+            <div class="msg ai"><span class="msg-who">AI</span><span class="msg-text">根據目前進度，建議今天完成：<br>• PH-FW-F01（確認 pin 腳定義，約 30 分鐘）<br>• PH-FW-F02（建立 CubeIDE 專案，約 45 分鐘）<br>• PH-FW-F03（UART 選單框架，約 30 分鐘）<br><br>這樣大概 2 小時，剩下時間可以繼續 F04。要我幫你列更詳細的步驟嗎？</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn" style="margin-top:8px">
+      <div class="callout-title">⚠ 注意：硬體上電測試有前置條件</div>
+      <strong>PH-FW（韌體開發）必須在 PH-03 之前完成。</strong><br>
+      PH-01 和 PH-02 的目視與電源測試不需要韌體，可以先做。但 PH-03 以後的測試都需要韌體燒入才能進行。
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 4. 完成後怎麼做 -->
+  <div class="section" id="done">
+    <div class="s-eye">Step 3</div>
+    <div class="s-title">完成一個任務後，要做兩件事</div>
+
+    <div class="flow">
+      <div class="flow-step accent">① 在清單上打勾</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step teal">② 跟 AI 說完成了</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">繼續下一個</div>
+    </div>
+
+    <div style="margin-top:20px" class="steps">
+      <div class="step">
+        <div class="step-dot">①</div>
+        <div class="step-body">
+          <div class="step-title">在任務清單網頁打勾</div>
+          <div class="step-desc">點一下該任務的方框，進度條會自動更新。這個是你和主管的進度追蹤，不需要儲存，直接在網頁操作就好。</div>
+        </div>
+      </div>
+      <div class="step teal">
+        <div class="step-dot" style="background:var(--teal)">②</div>
+        <div class="step-body">
+          <div class="step-title">在 Claude 對話裡說完成了什麼</div>
+          <div class="step-desc">口語說就可以，AI 會問你補充資訊再幫你整理成正式日誌。<strong>不需要自己寫格式。</strong></div>
+          <div class="callout tip" style="margin-top:10px">
+            <div class="callout-title">可以一次說多個</div>
+            如果連續做了幾個任務再說也沒關係，AI 會逐一處理。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 5. 日誌教學 -->
+  <div class="section" id="log">
+    <div class="s-eye">Step 4 — 重點</div>
+    <div class="s-title">怎麼跟 AI 說，才能讓它幫你寫日誌？</div>
+
+    <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">你只需要口語說，AI 會追問缺少的資訊。以下是幾個實際範例：</p>
+
+    <!-- Example 1 -->
+    <p style="font-size:13px;font-weight:700;margin-bottom:8px;">範例 1 — 一切正常，順利完成</p>
+    <div class="dialogue">
+      <div class="dialogue-title">實際對話範例</div>
+      <div class="msg user"><span class="msg-who">你</span><span class="msg-text">我完成了 PH-01-T1A，目視了所有 IC，全部方向正確，沒有問題，大概花了 20 分鐘。</span></div>
+      <div class="msg ai"><span class="msg-who">AI</span><span class="msg-text">好的，記錄 PH-01-T1A。你是按照什麼順序目視的？有沒有任何需要特別注意的元件，例如 U3/U4 TPS56A37 的方向你有特別確認嗎？</span></div>
+      <div class="msg user"><span class="msg-who">你</span><span class="msg-text">有，U3 U4 都確認方向沒問題，LED 極性也 OK，全部都過了。</span></div>
+      <div class="msg ai"><span class="msg-who">AI</span><span class="msg-text">✅ 已記錄：<br><br><strong>PH-01-T1A — 目視所有 IC 方向與極性</strong><br>狀態：✅ 完成（PASS）<br>耗時：約 20 分鐘<br>執行說明：依序目視所有 IC，包含 U3/U4 TPS56A37 方向、LED 正負極性確認<br>量測結果：全部元件方向與極性正確<br>異常記錄：無異常<br>結論：PASS<br><br>今日累計工時：20 分鐘 ／ 預估 20h（完成 1.7%）</span></div>
+    </div>
+
+    <!-- Example 2 -->
+    <p style="font-size:13px;font-weight:700;margin:20px 0 8px">範例 2 — 發現問題</p>
+    <div class="dialogue">
+      <div class="dialogue-title">實際對話範例</div>
+      <div class="msg user"><span class="msg-who">你</span><span class="msg-text">我量了 PH-01-T1C，U3 的 MODE pin 對 GND 量到 0 歐姆，花了 10 分鐘。</span></div>
+      <div class="msg ai"><span class="msg-who">AI</span><span class="msg-text">⚠️ 重要！<br><br><strong>PH-01-T1C — TPS56A37 MODE pin 確認</strong><br>狀態：❌ 完成（FAIL）<br>耗時：約 10 分鐘<br>量測結果：U3 MODE pin（pin 10）對 GND = 0Ω ← 錯誤，應為 ~52.3kΩ<br>異常記錄：MODE pin 直接接 GND，頻率設定錯誤，輸出 ripple 會異常<br>結論：FAIL — 需飛線修正後才能上電<br><br>> ⚠️ 待處理：切斷 MODE→GND 走線，串入 52.3kΩ 1%（E96系列）電阻到 AGND。U4 也需同樣確認。<br><br>U4 你有量嗎？</span></div>
+      <div class="msg user"><span class="msg-who">你</span><span class="msg-text">U4 還沒量。</span></div>
+      <div class="msg ai"><span class="msg-who">AI</span><span class="msg-text">好，建議你現在繼續量 U4，結果回報給我，我一起記錄。U3 的問題在確認修復前請暫停後續上電步驟。</span></div>
+    </div>
+
+    <!-- Example 3 -->
+    <p style="font-size:13px;font-weight:700;margin:20px 0 8px">範例 3 — 一次說好幾個任務</p>
+    <div class="dialogue">
+      <div class="dialogue-title">實際對話範例</div>
+      <div class="msg user"><span class="msg-who">你</span><span class="msg-text">我剛剛連續做了 T1D 和 T1E。F1/F2 都是 8A 沒問題，F3/F4 是 2A 也對。焊點外觀我用放大鏡看了一圈，沒有橋接和冷焊，整體都 OK。兩個加起來大概 40 分鐘。</span></div>
+      <div class="msg ai"><span class="msg-who">AI</span><span class="msg-text">好，逐一記錄：<br><br><strong>PH-01-T1D — 保險絲規格確認</strong><br>狀態：✅ PASS | 耗時：約 15 分鐘 | F1/F2 = 8A ✓ | F3/F4 = 2A ✓ | 無異常<br><br><strong>PH-01-T1E — 焊點外觀檢查</strong><br>狀態：✅ PASS | 耗時：約 25 分鐘 | 使用放大鏡目視，無橋接、冷焊、虛焊 | 無異常<br><br>今日累計工時：1h 10min ／ 預估 20h（完成 6.9%）<br><br>PH-01 全部完成！下一步是 PH-02 電源系統驗證。需要我提醒你 PH-02 的注意事項嗎？</span></div>
+    </div>
+
+    <div class="callout info" style="margin-top:16px">
+      <div class="callout-title">你只需要說這幾件事</div>
+      <div class="checklist">
+        <div class="cl-item"><span class="cl-box done">✓</span>完成了哪個任務（代碼或描述都行）</div>
+        <div class="cl-item"><span class="cl-box done">✓</span>怎麼做的（一兩句就夠）</div>
+        <div class="cl-item"><span class="cl-box done">✓</span>花了多少時間（大概就好）</div>
+        <div class="cl-item"><span class="cl-box todo"></span>量測到的數值（AI 會追問你）</div>
+        <div class="cl-item"><span class="cl-box todo"></span>有沒有異常（AI 會追問你）</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- 6. 收工前 -->
+  <div class="section" id="end">
+    <div class="s-eye">Step 5</div>
+    <div class="s-title">收工前要做什麼？</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-dot">1</div>
+        <div class="step-body">
+          <div class="step-title">請 AI 輸出最新的 MD 內容</div>
+          <div class="step-desc">
+            跟 AI 說：「請幫我輸出更新後的完整 MD 檔案內容」。<br>
+            把它的回覆<strong>全選複製</strong>，貼回去覆蓋掉原本的 <code>pcb-verification-log.md</code>。
+          </div>
+          <div class="callout tip" style="margin-top:10px">
+            <div class="callout-title">為什麼要這樣做</div>
+            AI 對話只存在這個視窗裡，關掉就消失了。把更新後的 MD 存起來，明天開新對話才能繼續。
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-dot">2</div>
+        <div class="step-body">
+          <div class="step-title">請 AI 給今天的工時摘要</div>
+          <div class="step-desc">
+            跟 AI 說：「給我今天的工時摘要」，截圖或記下來，方便跟主管回報。
+          </div>
+          <div class="dialogue">
+            <div class="dialogue-title">範例</div>
+            <div class="msg user"><span class="msg-who">你</span><span class="msg-text">給我今天的工時摘要</span></div>
+            <div class="msg ai"><span class="msg-who">AI</span><span class="msg-text">今日工時摘要：<br>工作時段：09:30 ～ 12:30<br>完成任務：PH-01 全部（5 項）+ PH-FW F01（1 項）<br>實際工時：3h 0min<br>累計工時：3h ／ 20h（15% 完成）<br>待處理異常：U3 MODE pin FAIL（需飛線修正）</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-dot">3</div>
+        <div class="step-body">
+          <div class="step-title">設備歸位，板子放安全位置</div>
+          <div class="step-desc">PCB 放靜電袋，工具歸位，電源確認都已關閉。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Summary -->
+  <div class="section">
+    <div class="s-eye">快速回顧</div>
+    <div class="s-title">每天的工作節奏</div>
+    <div class="flow" style="flex-direction:column;align-items:flex-start;gap:4px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="flow-step accent" style="min-width:80px">開始</div>
+        <span style="font-size:13px;color:var(--muted)">開啟任務清單 + 新開 Claude 對話貼入 md 檔</span>
+      </div>
+      <div style="padding-left:20px;color:var(--border);font-size:18px">↓</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="flow-step" style="min-width:80px">決定今天</div>
+        <span style="font-size:13px;color:var(--muted)">從第一個未完成項目開始，或問 AI 建議</span>
+      </div>
+      <div style="padding-left:20px;color:var(--border);font-size:18px">↓</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="flow-step teal" style="min-width:80px">完成 × N</div>
+        <span style="font-size:13px;color:var(--muted)">任務清單打勾 → 跟 AI 說完成了 → 繼續</span>
+      </div>
+      <div style="padding-left:20px;color:var(--border);font-size:18px">↓</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="flow-step" style="min-width:80px">收工</div>
+        <span style="font-size:13px;color:var(--muted)">請 AI 輸出更新 md → 存檔覆蓋 → 明天繼續</span>
+      </div>
+    </div>
+  </div>
+
+</div>

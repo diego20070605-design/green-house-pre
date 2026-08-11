@@ -1,0 +1,670 @@
+
+<title>PCB 驗證計畫 — Greenhouse 主控板</title>
+<style>
+:root {
+  --bg:         #F0EFE9;
+  --surface:    #FFFFFF;
+  --surface-2:  #F5F4EF;
+  --border:     #D6D2C8;
+  --text:       #18202C;
+  --muted:      #6A7585;
+  --accent:     #C27A0A;
+  --accent-bg:  #FFF5E0;
+  --teal:       #2F8B7A;
+  --teal-bg:    #E8F6F3;
+  --red:        #B02828;
+  --red-bg:     #FEF1F0;
+  --mono:       'Courier New', Consolas, monospace;
+  --sans:       system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --r:          5px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:        #0C1620;
+    --surface:   #14202E;
+    --surface-2: #1A2B3C;
+    --border:    #263546;
+    --text:      #DCE8F4;
+    --muted:     #7A96B0;
+    --accent:    #E09020;
+    --accent-bg: #221808;
+    --teal:      #3AB09A;
+    --teal-bg:   #0A2520;
+    --red:       #E06060;
+    --red-bg:    #240C0C;
+  }
+}
+:root[data-theme="dark"]  { --bg:#0C1620;--surface:#14202E;--surface-2:#1A2B3C;--border:#263546;--text:#DCE8F4;--muted:#7A96B0;--accent:#E09020;--accent-bg:#221808;--teal:#3AB09A;--teal-bg:#0A2520;--red:#E06060;--red-bg:#240C0C; }
+:root[data-theme="light"] { --bg:#F0EFE9;--surface:#FFFFFF;--surface-2:#F5F4EF;--border:#D6D2C8;--text:#18202C;--muted:#6A7585;--accent:#C27A0A;--accent-bg:#FFF5E0;--teal:#2F8B7A;--teal-bg:#E8F6F3;--red:#B02828;--red-bg:#FEF1F0; }
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── Header ── */
+.hdr {
+  background: var(--surface);
+  border-bottom: 2px solid var(--accent);
+  padding: 24px 36px 20px;
+}
+.hdr-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+.hdr h1 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  text-wrap: balance;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.meta-item { display:flex; flex-direction:column; gap:2px; }
+.meta-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.meta-val {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  font-family: var(--mono);
+}
+
+/* ── Progress bar ── */
+.prog-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 36px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.prog-track {
+  flex: 1;
+  height: 5px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  background: var(--teal);
+  border-radius: 3px;
+  width: 0%;
+  transition: width .25s ease;
+}
+.prog-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  min-width: 90px;
+  text-align: right;
+}
+.prog-pct {
+  color: var(--teal);
+}
+
+/* ── Content ── */
+.content {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 36px 80px;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+/* Equipment */
+.equip-head {
+  padding: 14px 20px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.equip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0;
+  padding: 4px 0;
+}
+.equip-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px;
+  font-size: 13px;
+}
+.equip-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--teal);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Warning */
+.warn-box {
+  background: var(--red-bg);
+  border: 1px solid var(--red);
+  border-left: 3px solid var(--red);
+  border-radius: var(--r);
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+.warn-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.warn-body { font-size: 13px; line-height: 1.55; }
+.warn-body li { margin-left: 16px; margin-top: 4px; }
+code {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+  color: var(--red);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+/* Phase */
+.phase-hdr {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.phase-hdr:hover { background: var(--bg); }
+.phase-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: .06em;
+  min-width: 34px;
+}
+.phase-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  flex: 1;
+}
+.phase-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.phase-chevron {
+  color: var(--muted);
+  font-size: 12px;
+  transition: transform .2s ease;
+  margin-left: 4px;
+}
+.phase.collapsed .phase-chevron { transform: rotate(-90deg); }
+.phase.collapsed .phase-body { display: none; }
+
+/* Tasks */
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  transition: background .1s;
+}
+.task:last-child { border-bottom: none; }
+.task:hover { background: var(--surface-2); }
+
+.task input[type="checkbox"] {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  border: 2px solid var(--border);
+  border-radius: 3px;
+  margin-top: 2px;
+  cursor: pointer;
+  background: var(--surface);
+  position: relative;
+  transition: border-color .15s, background .15s;
+}
+.task input[type="checkbox"]:hover { border-color: var(--teal); }
+.task input[type="checkbox"]:checked {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+.task input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 2px; top: -1px;
+  width: 7px; height: 10px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+.task-info { flex: 1; min-width: 0; }
+.task-label {
+  font-size: 13px;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  display: block;
+  line-height: 1.5;
+}
+.task input:checked ~ .task-info .task-label {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.task-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 3px;
+  font-style: italic;
+  line-height: 1.45;
+}
+.task-warn-inline {
+  font-size: 11.5px;
+  color: var(--red);
+  font-weight: 600;
+  margin-top: 3px;
+}
+.task-time {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding-top: 3px;
+  min-width: 28px;
+  text-align: right;
+}
+
+.mono { font-family: var(--mono); font-size: 11.5px; color: var(--teal); background: var(--teal-bg); padding: 1px 4px; border-radius:3px; }
+
+/* Section label between groups */
+.section-note {
+  padding: 8px 20px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Firmware phase — teal accent */
+.phase.fw .phase-hdr { border-left: 3px solid var(--teal); }
+.phase.fw .phase-num { color: var(--teal); }
+.phase.fw .phase-badge { background: var(--teal-bg); color: var(--teal); }
+
+/* Optional phase — muted */
+.phase.optional .phase-hdr { opacity: .85; }
+.phase.optional .phase-num { color: var(--muted); }
+.phase.optional .phase-badge { background: var(--surface-2); color: var(--muted); }
+/* Firmware prep tasks embedded inside hardware phases */
+.task.fw-step { border-left: 3px solid var(--teal); background: var(--teal-bg); }
+.task.fw-step .task-label { color: var(--teal); font-weight: 600; }
+.task.fw-step .task-label::before { content: "⚙ 韌體 · "; font-size: 10px; letter-spacing: .05em; opacity: .8; }
+.fw-divider { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); padding: 10px 0 4px; border-top: 1px solid var(--border); margin-top: 8px; }
+</style>
+
+<div class="hdr">
+  <div class="hdr-eyebrow">PCB 驗證工作計畫</div>
+  <h1>Greenhouse 主控板 — 功能全面驗證</h1>
+  <div class="meta">
+    <div class="meta-item"><span class="meta-label">執行人員</span><span class="meta-val">澤蛙</span></div>
+    <div class="meta-item"><span class="meta-label">板件</span><span class="meta-val">SCH_Schematic1 / SCH_Schematic2</span></div>
+    <div class="meta-item"><span class="meta-label">MCU</span><span class="meta-val">STM32F103C8T6</span></div>
+    <div class="meta-item"><span class="meta-label">總工時</span><span class="meta-val">20h</span></div>
+    <div class="meta-item"><span class="meta-label">日期</span><span class="meta-val">2026-08-11</span></div>
+  </div>
+</div>
+
+<div class="prog-bar">
+  <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+  <div class="prog-text"><span id="progDone">0</span> / <span id="progTotal">0</span> 項 <span class="prog-pct" id="progPct">0%</span></div>
+</div>
+
+<div class="content">
+
+  <!-- Equipment -->
+  <div class="card">
+    <div class="equip-head">所需工具與設備</div>
+    <div class="equip-grid">
+      <div class="equip-item"><span class="equip-dot"></span>萬用表（Multimeter）</div>
+      <div class="equip-item"><span class="equip-dot"></span>示波器（Oscilloscope）</div>
+      <div class="equip-item"><span class="equip-dot"></span>限流直流電供</div>
+      <div class="equip-item"><span class="equip-dot"></span>USB-C PD 充電器 60W / 100W</div>
+      <div class="equip-item"><span class="equip-dot"></span>ST-Link V2（SWD 燒錄器）</div>
+      <div class="equip-item"><span class="equip-dot"></span>邏輯分析儀（選配）</div>
+      <div class="equip-item"><span class="equip-dot"></span>USB-UART 轉接器</div>
+      <div class="equip-item"><span class="equip-dot"></span>假負載（10Ω / 20W 電阻）</div>
+      <div class="equip-item"><span class="equip-dot"></span>DS18B20 感測器 ×2</div>
+      <div class="equip-item"><span class="equip-dot"></span>12V 四線風扇 ×2</div>
+      <div class="equip-item"><span class="equip-dot"></span>TEC 模組（測後期用）</div>
+      <div class="equip-item"><span class="equip-dot"></span>測試韌體（STM32）</div>
+    </div>
+  </div>
+
+  <!-- Critical Warning -->
+  <div class="warn-box">
+    <div class="warn-title">⚠ 重要：上電前必查 — TPS56A37 MODE Pin</div>
+    <div class="warn-body">
+      U3 / U4 兩顆 Buck（TPS56A37RPAR）的 <strong>第 10 腳 MODE</strong> 必須確認接法：
+      <ul>
+        <li>❌ 錯誤：<code>MODE → GND</code>（直接接地 = 頻率設定錯誤，輸出 ripple 異常）</li>
+        <li>✅ 正確：<code>MODE → 52.3kΩ 1% → AGND</code>（TI datasheet R3 規格）</li>
+      </ul>
+      <div style="margin-top:8px">先用萬用表量 U3 / U4 第 10 腳對 GND 電阻，若為 0Ω 則需飛線修正後才能上電。</div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="card phase" id="ph1">
+    <div class="phase-hdr" onclick="togglePhase('ph1')">
+      <span class="phase-num">PH-01</span>
+      <span class="phase-title">板前目視與靜態量測（上電前）</span>
+      <span class="phase-badge">2h</span>
+      <span class="phase-chevron">▾</span>
+    </div>
+    <div class="phase-body">
+      <div class="task"><input type="checkbox" id="t1a"><label for="t1a"></label><div class="task-info"><label for="t1a" class="task-label">目視所有 IC 方向與極性：U1 STM32、U2 CH224A、U3/U4 TPS56A37、U5 LD1117、U11 MC14504、U12 BDR6127</label><div class="task-sub">電解電容、LED 極性、SOT-23 方向均需確認</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t1b"><label for="t1b"></label><div class="task-info"><label for="t1b" class="task-label">萬用表量 GND 對各電源 rail 電阻，確認無短路</label><div class="task-sub">VBUS_20V / 12V / 5V / 3.3V 對 GND 均應 &gt; 1kΩ</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t1c"><label for="t1c"></label><div class="task-info"><label for="t1c" class="task-label">⚠ 確認 U3 / U4 TPS56A37 MODE pin（pin 10）接法</label><div class="task-warn-inline">量 MODE 對 GND 電阻，應為 ~52.3kΩ。若為 0Ω 停止並通報。</div></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t1d"><label for="t1d"></label><div class="task-info"><label for="t1d" class="task-label">確認保險絲安裝正確：<span class="mono">F1/F2 = 8A</span>，<span class="mono">F3/F4 = 2A</span>（1206 封裝）</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t1e"><label for="t1e"></label><div class="task-info"><label for="t1e" class="task-label">焊點外觀檢查：橋接、冷焊、虛焊、PCB 分層、銅皮剝落</label><div class="task-sub">重點查 BGA/QFN 周邊及 Buck 電感焊點</div></div><span class="task-time">0.5h</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="card phase" id="ph2">
+    <div class="phase-hdr" onclick="togglePhase('ph2')">
+      <span class="phase-num">PH-02</span>
+      <span class="phase-title">電源系統驗證</span>
+      <span class="phase-badge">2.5h</span>
+      <span class="phase-chevron">▾</span>
+    </div>
+    <div class="phase-body">
+      <div class="section-note">步驟：限流電供 → USB-C PD，確認各 rail 後再往下</div>
+      <div class="task"><input type="checkbox" id="t2a"><label for="t2a"></label><div class="task-info"><label for="t2a" class="task-label">限流電供（限 0.5A）接 VSYS_20V，緩升至 20V，觀察電流是否異常</label><div class="task-sub">正常空載電流應 &lt; 100mA；若電流立即跳到限制值→短路，停止</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t2b"><label for="t2b"></label><div class="task-info"><label for="t2b" class="task-label">改接 USB-C PD 60W 充電器，量測 <span class="mono">VBUS_20V</span> = 20V ± 0.5V</label><div class="task-sub">CH224A 應協商成功；用萬用表量測 USB1 VBUS 腳</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t2c"><label for="t2c"></label><div class="task-info"><label for="t2c" class="task-label">電源按鈕 SW4 確認：按下通電，再按斷電，LED 狀態同步</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t2d"><label for="t2d"></label><div class="task-info"><label for="t2d" class="task-label">量測 <span class="mono">BUCK_12V</span>（U3 輸出）= 12.0V，允許 ±3%（11.64 ~ 12.36V）</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t2e"><label for="t2e"></label><div class="task-info"><label for="t2e" class="task-label">量測 <span class="mono">BUCK_5V</span>（U4 輸出）= 5.0V，允許 ±3%（4.85 ~ 5.15V）</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t2f"><label for="t2f"></label><div class="task-info"><label for="t2f" class="task-label">量測 <span class="mono">3.3V</span>（U5 LD1117 輸出）= 3.3V，允許 ±2%（3.23 ~ 3.37V）</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t2g"><label for="t2g"></label><div class="task-info"><label for="t2g" class="task-label">電源指示 LED 目視確認：LED1 白（20V）/ LED2 黃（12V）/ LED3 紅（5V）/ LED4 橘（3.3V）</label></div><span class="task-time">0.25h</span></div>
+
+      <div class="task"><input type="checkbox" id="t2i"><label for="t2i"></label><div class="task-info"><label for="t2i" class="task-label">確認 EMI 磁珠 B1~B4 兩側電壓差正常（應 &lt; 100mV in 穩態）</label></div><span class="task-time">0.25h</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="card phase" id="ph3">
+    <div class="phase-hdr" onclick="togglePhase('ph3')">
+      <span class="phase-num">PH-03</span>
+      <span class="phase-title">MCU 燒錄與基礎驗證</span>
+      <span class="phase-badge">3h</span>
+      <span class="phase-chevron">▾</span>
+    </div>
+    <div class="phase-body">
+      <div class="section-note">先完成韌體準備（⚙ 步驟），再燒錄上板驗證</div>
+      <div class="task fw-step"><input type="checkbox" id="tfw1"><label for="tfw1"></label><div class="task-info"><label for="tfw1" class="task-label">對照電路圖確認全部 GPIO pin 定義，整理信號名稱 ↔ PA/PB 編號對照表</label><div class="task-sub">重點：SW2/SW3（PA0~PA5）、MAX7219 SPI（PA6/PA7/PB0）、Fan PWM/Tach、TEC FI=PB14 BI=PB15、TEMP1/2、HEATER</div></div><span class="task-time">—</span></div>
+      <div class="task fw-step"><input type="checkbox" id="tfw2"><label for="tfw2"></label><div class="task-info"><label for="tfw2" class="task-label">STM32CubeIDE 建立專案，設定系統時鐘（HSE 8MHz → PLL 72MHz），Generate Code</label><div class="task-sub">同步設定：USART1 / I2C2（PB10/PB11）/ TIM1 / TIM2 / TIM3 / GPIO</div></div><span class="task-time">—</span></div>
+      <div class="task fw-step"><input type="checkbox" id="tfw3"><label for="tfw3"></label><div class="task-info"><label for="tfw3" class="task-label">UART 測試選單框架：主迴圈收單字元，每個字母呼叫對應測試函式</label><div class="task-sub">開機印 <code>BOOT OK / Greenhouse Test v1.0</code>；按 H 顯示選單</div></div><span class="task-time">—</span></div>
+      <div class="task fw-step"><input type="checkbox" id="tfw12"><label for="tfw12"></label><div class="task-info"><label for="tfw12" class="task-label">CH224A I2C 驅動：掃描 0x62，讀取 Status 暫存器，UART 印出 PD 協商電壓</label><div class="task-sub">HAL_I2C_Master_Transmit/Receive；若 ACK 無回應確認 PB10/PB11 上拉電阻已裝</div></div><span class="task-time">—</span></div>
+      <div class="fw-divider">硬體驗證</div>
+      <div class="task"><input type="checkbox" id="t3a"><label for="t3a"></label><div class="task-info"><label for="t3a" class="task-label">P3 接 ST-Link V2（SWDIO / SWCLK / GND / 3.3V），燒入測試韌體</label><div class="task-sub">確認燒錄成功，無 <code>Could not connect</code> 錯誤</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t3d"><label for="t3d"></label><div class="task-info"><label for="t3d" class="task-label">Reset 按鈕 SW1 確認：按下 MCU 重啟，UART 重新輸出啟動訊息</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t3e"><label for="t3e"></label><div class="task-info"><label for="t3e" class="task-label">UART（PA9=TX, PA10=RX）接 USB-UART 轉接器，確認收到 <code>BOOT OK</code> 訊息及選單</label><div class="task-sub">Baud rate 115200；CH224A 選項讀回協商電壓確認 ≈ 20V</div></div><span class="task-time">0.5h</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="card phase" id="ph4">
+    <div class="phase-hdr" onclick="togglePhase('ph4')">
+      <span class="phase-num">PH-04</span>
+      <span class="phase-title">旋轉開關 SW2 / SW3 驗證</span>
+      <span class="phase-badge">1.25h</span>
+      <span class="phase-chevron">▾</span>
+    </div>
+    <div class="phase-body">
+      <div class="task fw-step"><input type="checkbox" id="tfw4"><label for="tfw4"></label><div class="task-info"><label for="tfw4" class="task-label">旋轉開關讀值函式：讀 PA0~PA5，分別解析 SW2（3-bit）與 SW3（3-bit），UART 印出</label></div><span class="task-time">—</span></div>
+      <div class="fw-divider">硬體驗證</div>
+      <div class="task"><input type="checkbox" id="t4a"><label for="t4a"></label><div class="task-info"><label for="t4a" class="task-label">SW2（動物選擇）逐一撥到 0~7 共 8 個位置，UART 回報 3-bit 值 000~111 全部正確</label><div class="task-sub">接腳：PA0=D0, PA1=D1, PA2=D2；萬用表量各腳位高低電位輔助確認</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t4b"><label for="t4b"></label><div class="task-info"><label for="t4b" class="task-label">SW3（溫度模式選擇）逐一撥到 0~7，確認 PA3/PA4/PA5 讀值正確</label><div class="task-sub">位置 0=關閉 / 1=自動 / 2=只致冷 / 3=只加熱 / 4~7=預留</div></div><span class="task-time">0.5h</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="card phase" id="ph5">
+    <div class="phase-hdr" onclick="togglePhase('ph5')">
+      <span class="phase-num">PH-05</span>
+      <span class="phase-title">前面板（SCH2）驗證 — MAX7219 + 顯示器 + 蜂鳴器 + RGB</span>
+      <span class="phase-badge">3.5h</span>
+      <span class="phase-chevron">▾</span>
+    </div>
+    <div class="phase-body">
+      <div class="task fw-step"><input type="checkbox" id="tfw5"><label for="tfw5"></label><div class="task-info"><label for="tfw5" class="task-label">MAX7219 Software SPI 驅動：初始化 + 顯示全亮（8888）+ 顯示任意 4 位數字</label><div class="task-sub">SPI：MSB first，CPOL=0 CPHA=0；LOAD 拉高後 MAX7219 才 latch</div></div><span class="task-time">—</span></div>
+      <div class="task fw-step"><input type="checkbox" id="tfw6"><label for="tfw6"></label><div class="task-info"><label for="tfw6" class="task-label">RGB LED 控制：GPIO 輸出，可個別開/關 R / G / B 三色</label><div class="task-sub">確認共陽或共陰再決定電位邏輯；若為 WS2812 需單線時序</div></div><span class="task-time">—</span></div>
+      <div class="task fw-step"><input type="checkbox" id="tfw7"><label for="tfw7"></label><div class="task-info"><label for="tfw7" class="task-label">蜂鳴器 PWM：TIM 產生 500Hz / 1kHz / 2kHz，持續時間可設，結束後停止</label></div><span class="task-time">—</span></div>
+      <div class="fw-divider">硬體驗證</div>
+      <div class="task"><input type="checkbox" id="t5a"><label for="t5a"></label><div class="task-info"><label for="t5a" class="task-label">接上前面板板，確認 P4 排線接腳對齊，前面板獲得 5V（量 SCH2 P1 的 +5V）</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t5b"><label for="t5b"></label><div class="task-info"><label for="t5b" class="task-label">示波器量 <span class="mono">MAX7219_CLK</span>（PA7）、<span class="mono">DIN</span>（PA6）、<span class="mono">LOAD</span>（PB0）SPI 波形</label><div class="task-sub">CLK 應在 MCU 傳資料時有脈衝；LOAD 每幀末尾有一個正脈衝</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t5c"><label for="t5c"></label><div class="task-info"><label for="t5c" class="task-label">全亮段測試：4 顆 7 段顯示器顯示 <code>8888</code>（所有 segment 全亮）</label><div class="task-sub">若有段不亮，記錄哪顆顯示器哪個 segment 異常</div></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t5d"><label for="t5d"></label><div class="task-info"><label for="t5d" class="task-label">逐位掃描測試：DIG0~DIG3 分別亮起，確認位元選擇無交叉</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t5e"><label for="t5e"></label><div class="task-info"><label for="t5e" class="task-label">溫度顯示測試：接感測器後，顯示合理室溫數值（如 <code>26.5</code>）</label></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t5f"><label for="t5f"></label><div class="task-info"><label for="t5f" class="task-label">RGB LED 測試：單色 R / G / B 各亮 1 秒，再同時亮確認白光混色</label><div class="task-sub">確認 MCU_RGB_LED_CONTROL 信號正確，LED 不能有偏色</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t5g"><label for="t5g"></label><div class="task-info"><label for="t5g" class="task-label">蜂鳴器測試：MCU 輸出 500Hz / 1kHz / 2kHz 各鳴 1 秒，確認聲音清晰無破音</label><div class="task-sub">D1（1N4148）飛輪二極體有裝才能保護 Q1；若無聲，先量 Q1 Gate 電壓</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t5h"><label for="t5h"></label><div class="task-info"><label for="t5h" class="task-label">MC14504 電平轉換確認：量轉換器輸入（3.3V 側）與輸出（5V 側）電壓</label><div class="task-sub">輸入 3.3V High → 輸出應 ≥ 4.5V High；反之 Low 應 ≤ 0.5V</div></div><span class="task-time">0.25h</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 6 -->
+  <div class="card phase" id="ph6">
+    <div class="phase-hdr" onclick="togglePhase('ph6')">
+      <span class="phase-num">PH-06</span>
+      <span class="phase-title">溫度感測器驗證（P5 / P6）</span>
+      <span class="phase-badge">1.5h</span>
+      <span class="phase-chevron">▾</span>
+    </div>
+    <div class="phase-body">
+      <div class="task fw-step"><input type="checkbox" id="tfw9"><label for="tfw9"></label><div class="task-info"><label for="tfw9" class="task-label">DS18B20 1-Wire 驅動：TEMP1（P5）/ TEMP2（P6）各讀一次，UART 印出攝氏溫度</label><div class="task-sub">需 µs 級 delay（DWT 或 TIM）；讀到 85°C 表示 CRC 錯誤</div></div><span class="task-time">—</span></div>
+      <div class="fw-divider">硬體驗證</div>
+      <div class="task"><input type="checkbox" id="t6a"><label for="t6a"></label><div class="task-info"><label for="t6a" class="task-label">P5（TEMP1）接 DS18B20，1-Wire 讀取成功，回報合理室溫（18 ~ 35°C）</label><div class="task-sub">上拉電阻 R68（4.7kΩ）應已裝；若讀取 85°C 表示 CRC 錯誤或接觸不良</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t6b"><label for="t6b"></label><div class="task-info"><label for="t6b" class="task-label">P6（TEMP2）接 DS18B20，確認獨立讀取，兩路溫度同時顯示無干擾</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t6c"><label for="t6c"></label><div class="task-info"><label for="t6c" class="task-label">手握感測器，確認讀值緩升至接近體溫（~37°C），鬆開後緩降</label><div class="task-sub">驗證感測器響應合理，非固定值輸出</div></div><span class="task-time">0.25h</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 7 -->
+  <div class="card phase" id="ph7">
+    <div class="phase-hdr" onclick="togglePhase('ph7')">
+      <span class="phase-num">PH-07</span>
+      <span class="phase-title">風扇控制驗證（Fan1 P9 / Fan2 P10）</span>
+      <span class="phase-badge">2.5h</span>
+      <span class="phase-chevron">▾</span>
+    </div>
+    <div class="phase-body">
+      <div class="task fw-step"><input type="checkbox" id="tfw8"><label for="tfw8"></label><div class="task-info"><label for="tfw8" class="task-label">風扇 PWM 輸出 + Tach 輸入捕捉：設定 duty cycle，讀回脈衝頻率換算 RPM，UART 印出</label><div class="task-sub">Fan1 / Fan2 各自獨立；Tach 建議用 EXTI 或 Timer Input Capture</div></div><span class="task-time">—</span></div>
+      <div class="fw-divider">硬體驗證</div>
+      <div class="task"><input type="checkbox" id="t7a"><label for="t7a"></label><div class="task-info"><label for="t7a" class="task-label">P9 接 Fan1（4-pin），<span class="mono">FAN1_POWER</span>（PB12）開啟，確認風扇啟動</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t7b"><label for="t7b"></label><div class="task-info"><label for="t7b" class="task-label">Fan1 PWM 測試：MCU 輸出 0% / 25% / 50% / 75% / 100%，示波器量 PWM 波形各 duty cycle</label><div class="task-sub">頻率建議 25kHz；確認 Q1/Q2 MOSFET 驅動正常，風扇轉速隨 duty cycle 變化</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t7c"><label for="t7c"></label><div class="task-info"><label for="t7c" class="task-label">Fan1 Tach 讀取（PA9）：換算 RPM，與實際轉速對比</label><div class="task-sub">一般 12V 風扇 1 轉 = 2 脈衝；RPM = 頻率 × 60 ÷ 2</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t7d"><label for="t7d"></label><div class="task-info"><label for="t7d" class="task-label">P10 接 Fan2，重複 PWM 測試與 Tach 讀取（PA10 PWM / PA11 Tach）</label></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t7e"><label for="t7e"></label><div class="task-info"><label for="t7e" class="task-label">獨立控制確認：Fan1 全速時 Fan2 停止，反之 Fan2 全速時 Fan1 停止</label></div><span class="task-time">0.25h</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 8 -->
+  <div class="card phase" id="ph8">
+    <div class="phase-hdr" onclick="togglePhase('ph8')">
+      <span class="phase-num">PH-08</span>
+      <span class="phase-title">H-Bridge BDR6127 / TEC 控制驗證</span>
+      <span class="phase-badge">4h</span>
+      <span class="phase-chevron">▾</span>
+    </div>
+    <div class="phase-body">
+      <div class="task fw-step"><input type="checkbox" id="tfw10"><label for="tfw10"></label><div class="task-info"><label for="tfw10" class="task-label">TEC H-Bridge 驅動函式：<span class="mono">tec_cool()</span> / <span class="mono">tec_heat()</span> / <span class="mono">tec_off()</span>，控制 PB14(FI) / PB15(BI)</label><div class="task-sub">off=00 / cool=FI1BI0 / heat=FI0BI1；切換前先拉 off 再切，避免直通</div></div><span class="task-time">—</span></div>
+      <div class="fw-divider">硬體驗證 — ⚠ 先用假負載（10Ω / 20W 電阻）替代 TEC，確認邏輯正確後才接真實 TEC</div>
+      <div class="task"><input type="checkbox" id="t8a"><label for="t8a"></label><div class="task-info"><label for="t8a" class="task-label">假負載接 P7，MCU 發冷卻指令（<span class="mono">FI=1, BI=0</span>），量 P7 輸出電壓應為正向</label><div class="task-sub">BDR6127 FO 腳應有電壓輸出；量值應接近 12V（減去 MOSFET 壓降）</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t8b"><label for="t8b"></label><div class="task-info"><label for="t8b" class="task-label">MCU 發加熱指令（<span class="mono">FI=0, BI=1</span>），量 P7 輸出電壓應為反向</label><div class="task-sub">極性完全翻轉；若方向不對，確認 MCU_COOLER_CHIP_1/2 接 BDR6127 的 FI/BI 是否對調</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t8c"><label for="t8c"></label><div class="task-info"><label for="t8c" class="task-label">關閉指令（<span class="mono">FI=0, BI=0</span>）：P7 輸出應接近 0V，確認截止狀態</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t8d"><label for="t8d"></label><div class="task-info"><label for="t8d" class="task-label">量假負載電流，確認在 4A 以內（TPS56A37 上限），記錄實際電流值</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t8e"><label for="t8e"></label><div class="task-info"><label for="t8e" class="task-label">換裝真實 TEC，從低 duty cycle（20%）開始緩慢提升，觀察電流與 IC 溫度</label><div class="task-warn-inline">BDR6127 或 Buck 若出現過熱，立即斷電，記錄問題</div></div><span class="task-time">0.75h</span></div>
+      <div class="task"><input type="checkbox" id="t8f"><label for="t8f"></label><div class="task-info"><label for="t8f" class="task-label">TEC 冷卻模式：運行 5 分鐘，量冷面 / 熱面溫差，確認冷面有明顯降溫</label><div class="task-sub">預期冷面比熱面低 8~15°C（視負載與散熱條件）</div></div><span class="task-time">0.75h</span></div>
+      <div class="task"><input type="checkbox" id="t8g"><label for="t8g"></label><div class="task-info"><label for="t8g" class="task-label">TEC 加熱模式：極性翻轉，確認原冷面升溫，原熱面降溫</label></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t8h"><label for="t8h"></label><div class="task-info"><label for="t8h" class="task-label">持續運行 10 分鐘，確認 BUCK_12V 無過熱、無異常電流爬升</label></div><span class="task-time">0.5h</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 9 -->
+  <div class="card phase" id="ph9">
+    <div class="phase-hdr" onclick="togglePhase('ph9')">
+      <span class="phase-num">PH-09</span>
+      <span class="phase-title">預留加熱器電路（P8 / AOD403）</span>
+      <span class="phase-badge">0.5h</span>
+      <span class="phase-chevron">▾</span>
+    </div>
+    <div class="phase-body">
+      <div class="task fw-step"><input type="checkbox" id="tfw11"><label for="tfw11"></label><div class="task-info"><label for="tfw11" class="task-label">加熱器輸出函式：GPIO 開關控制 HEATER_POWER 腳位</label></div><span class="task-time">—</span></div>
+      <div class="fw-divider">硬體驗證</div>
+      <div class="task"><input type="checkbox" id="t9a"><label for="t9a"></label><div class="task-info"><label for="t9a" class="task-label">MCU 發出加熱器啟動指令，量 Q7（2N7002K）Gate 電壓，應有 3.3V</label><div class="task-sub">Q7 驅動 Q8（AOD403 P-MOSFET）；注意 AOD403 為 P-Channel，Gate 低電位才開</div></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t9b"><label for="t9b"></label><div class="task-info"><label for="t9b" class="task-label">P8 接假負載，確認 HEATER_POWER 開關正常，電壓輸出為 12V 或 5V（依 R88 / R89 跳線設定）</label></div><span class="task-time">0.25h</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 10 -->
+  <div class="card phase" id="ph10">
+    <div class="phase-hdr" onclick="togglePhase('ph10')">
+      <span class="phase-num">PH-10</span>
+      <span class="phase-title">整合模式測試</span>
+      <span class="phase-badge">2h</span>
+      <span class="phase-chevron">▾</span>
+    </div>
+    <div class="phase-body">
+      <div class="task"><input type="checkbox" id="t10a"><label for="t10a"></label><div class="task-info"><label for="t10a" class="task-label">自動模式（SW3=1）：設目標溫度 24°C，人為加熱超過目標，確認 TEC 自動啟動致冷</label></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t10b"><label for="t10b"></label><div class="task-info"><label for="t10b" class="task-label">自動模式：溫度降回目標以下，確認 TEC 自動停止或切換加熱（依 Hysteresis 設定）</label></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t10c"><label for="t10c"></label><div class="task-info"><label for="t10c" class="task-label">只致冷模式（SW3=2）：確認不論溫度高低，TEC 只走冷卻方向</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t10d"><label for="t10d"></label><div class="task-info"><label for="t10d" class="task-label">只加熱模式（SW3=3）：確認 TEC 只走加熱方向</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t10e"><label for="t10e"></label><div class="task-info"><label for="t10e" class="task-label">動物切換（SW2 各位置）：前面板顯示對應動物名稱或代碼，目標溫度範圍正確變更</label></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t10f"><label for="t10f"></label><div class="task-info"><label for="t10f" class="task-label">超溫保護：強制讓感測器讀值超過設定上限，確認蜂鳴器告警 + RGB LED 閃爍紅色</label></div><span class="task-time">0.25h</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 11 -->
+  <div class="card phase" id="ph11">
+    <div class="phase-hdr" onclick="togglePhase('ph11')">
+      <span class="phase-num">PH-11</span>
+      <span class="phase-title">量測記錄與問題回報</span>
+      <span class="phase-badge">0.5h</span>
+      <span class="phase-chevron">▾</span>
+    </div>
+    <div class="phase-body">
+      <div class="task"><input type="checkbox" id="t11a"><label for="t11a"></label><div class="task-info"><label for="t11a" class="task-label">填寫電源量測記錄表：各 rail 實測電壓值（VBUS / 12V / 5V / 3.3V）</label></div><span class="task-time">0.15h</span></div>
+      <div class="task"><input type="checkbox" id="t11b"><label for="t11b"></label><div class="task-info"><label for="t11b" class="task-label">記錄 TEC 實測電流值（冷卻 / 加熱兩個模式）</label></div><span class="task-time">0.1h</span></div>
+      <div class="task"><input type="checkbox" id="t11c"><label for="t11c"></label><div class="task-info"><label for="t11c" class="task-label">列出所有異常項目：症狀、量測值、初步判斷，回報給設計主管</label></div><span class="task-time">0.25h</span></div>
+    </div>
+  </div>
+
+  <!-- PHASE 12 optional -->
+  <div class="card phase optional" id="ph12">
+    <div class="phase-hdr" onclick="togglePhase('ph12')">
+      <span class="phase-num">PH-12</span>
+      <span class="phase-title">致冷效果實測（選做 — PH-11 完成後若有剩餘工時）</span>
+      <span class="phase-badge">選做 1.5h</span>
+      <span class="phase-chevron">▾</span>
+    </div>
+    <div class="phase-body">
+      <div class="task"><input type="checkbox" id="t12a"><label for="t12a"></label><div class="task-info"><label for="t12a" class="task-label">感測器放箱內，TEC 啟動後每分鐘記錄一次溫度，持續 15 分鐘，繪製降溫曲線</label><div class="task-sub">預期：15 分鐘內降幅 ≥ 6°C（室溫 31°C 目標降至 25°C 以下）</div></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t12b"><label for="t12b"></label><div class="task-info"><label for="t12b" class="task-label">TEC 冷面 / 熱面最大溫差量測（穩態，無外部熱負載）</label><div class="task-sub">預期 ΔT ≥ 15°C；記錄冷面溫度、熱面溫度、室溫</div></div><span class="task-time">0.25h</span></div>
+      <div class="task"><input type="checkbox" id="t12c"><label for="t12c"></label><div class="task-info"><label for="t12c" class="task-label">全速連續運行 30 分鐘，每 5 分鐘記錄電流與溫度，確認穩定無電流爬升</label></div><span class="task-time">0.5h</span></div>
+      <div class="task"><input type="checkbox" id="t12d"><label for="t12d"></label><div class="task-info"><label for="t12d" class="task-label">手觸 U3 Buck 晶片頂部確認熱溫合理（不燙手 = &lt; 60°C），記錄 IC 表面溫度</label></div><span class="task-time">0.25h</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function togglePhase(id) {
+  document.getElementById(id).classList.toggle('collapsed');
+}
+
+function updateProgress() {
+  const all = document.querySelectorAll('.task input[type="checkbox"]');
+  const done = document.querySelectorAll('.task input[type="checkbox"]:checked');
+  const total = all.length;
+  const count = done.length;
+  const pct = total ? Math.round(count / total * 100) : 0;
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progDone').textContent = count;
+  document.getElementById('progTotal').textContent = total;
+  document.getElementById('progPct').textContent = pct + '%';
+}
+
+// Make whole task row clickable
+document.querySelectorAll('.task').forEach(row => {
+  row.addEventListener('click', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'LABEL') return;
+    const cb = row.querySelector('input[type="checkbox"]');
+    if (cb) { cb.checked = !cb.checked; updateProgress(); }
+  });
+});
+
+document.querySelectorAll('.task input[type="checkbox"]').forEach(cb => {
+  cb.addEventListener('change', updateProgress);
+});
+
+updateProgress();
+</script>
